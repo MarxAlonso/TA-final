@@ -139,3 +139,21 @@ input.invalid { border-color: var(--crit); }
   .sheet { max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); }
   .chat-log { max-height: 50dvh; }
 }
+
+/* ---------- Instalación PWA ---------- */
+.install-card {
+  display: flex; align-items: center; gap: 14px; justify-content: space-between;
+  padding: 14px 16px; margin: -8px 0 22px; border-radius: var(--radius);
+  background: linear-gradient(135deg, #10314a, #131821); border: 1px solid #1d4d73;
+}
+.install-card strong { display: block; }
+.install-card p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.install-card .primary { white-space: nowrap; }
+.ios-install {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px; max-width: min(92vw, 420px);
+}
+.ios-install::backdrop { background: rgba(0, 0, 0, 0.6); }
+.ios-install h3 { margin: 0 0 10px; }
+.ios-install ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.4; }
+.ios-install .primary { width: 100%; }

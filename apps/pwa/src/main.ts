@@ -4,6 +4,7 @@ import { api, type ChatMessage, type Scenario, type Telemetry } from './api';
 import { Rack } from './rack';
 import { Viewer3D } from './viewer3d';
 import { ARView } from './ar';
+import { setupInstall } from './install';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -324,6 +325,7 @@ $('#btn-mode-ar').addEventListener('click', () => setMode('ar'));
 
 $<HTMLInputElement>('#trainee-name').value = localStorage.getItem('nettwin:name') ?? '';
 loadScenarios();
+setupInstall();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('/sw.js');

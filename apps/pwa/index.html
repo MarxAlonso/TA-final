@@ -7,7 +7,10 @@
     <meta name="description" content="Simulador de capacitación en mantenimiento de redes con realidad aumentada e IA" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="NetTwin AR" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>NetTwin AR</title>
   </head>
   <body>
@@ -19,6 +22,14 @@
           <h1>NetTwin <span>AR</span></h1>
           <p>Capacitación en mantenimiento de redes con realidad aumentada, gemelo digital e IA</p>
         </div>
+      </div>
+
+      <div class="install-card hidden" data-install-card>
+        <div>
+          <strong>Instala NetTwin AR</strong>
+          <p>Úsala como app desde tu pantalla de inicio, en pantalla completa.</p>
+        </div>
+        <button class="primary" data-install>⬇ Instalar app</button>
       </div>
       <label class="field">
         <span>Tu nombre</span>
@@ -90,6 +101,18 @@
       <button id="btn-evaluate" class="primary">Enviar a evaluación</button>
       <div id="eval-result" class="eval-result hidden"></div>
     </section>
+
+    <!-- Instrucciones de instalación en iPhone/iPad (Safari no permite instalar con un botón) -->
+    <dialog id="ios-install" class="ios-install">
+      <h3>Instalar en iPhone / iPad</h3>
+      <ol>
+        <li>Abre esta página en <strong>Safari</strong>.</li>
+        <li>Toca el botón <strong>Compartir</strong> <span aria-hidden="true">⎋</span> de la barra inferior.</li>
+        <li>Elige <strong>"Agregar a pantalla de inicio"</strong>.</li>
+        <li>Toca <strong>Agregar</strong>. NetTwin AR aparecerá como una app.</li>
+      </ol>
+      <button class="primary">Entendido</button>
+    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
