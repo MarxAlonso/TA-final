@@ -68,9 +68,16 @@ input.invalid { border-color: var(--crit); }
 .mode-toggle button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; }
 .mode-toggle button.active { background: var(--accent); color: #031320; }
 
-.stage { position: relative; overflow: hidden; min-height: 0; }
+/* isolation crea un contexto de apilamiento propio: MindAR pone el video de la cámara con
+   z-index negativo y, sin esto, quedaba oculto detrás del fondo de la pantalla. */
+.stage { position: relative; overflow: hidden; min-height: 0; isolation: isolate; background: #000; }
 .stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
-.stage video { object-fit: cover; }
+.ar-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5;
+  background: rgba(11, 14, 19, 0.85); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: 0.82rem; white-space: nowrap; pointer-events: none;
+}
+.ar-hint[data-state='found'] { border-color: var(--ok); color: #9ff0c0; }
 .pick-info {
   position: absolute; left: 50%; top: 76px; transform: translateX(-50%); z-index: 3;
   background: rgba(19, 24, 33, 0.92); border: 1px solid var(--line); border-radius: 10px;

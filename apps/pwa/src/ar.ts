@@ -52,18 +52,31 @@ export class ARView {
     scene.add(key);
 
     const anchor = this.mindar.addAnchor(0);
-    // El ancho del marcador equivale a 1 unidad; el rack mide ~1 de ancho.
-    this.rack.group.scale.setScalar(0.9);
+    // El ancho del marcador equivale a 1 unidad y el rack mide ~1 de ancho y ~1 de alto.
+    // Se escala a la mitad para que quepa en pantalla dejando ver la cámara alrededor.
+    const s = 0.5;
+    this.rack.group.scale.setScalar(s);
     if (placement === 'table') {
       this.rack.group.rotation.set(Math.PI / 2, 0, 0);
       this.rack.group.position.set(0, 0, 0);
     } else {
       this.rack.group.rotation.set(0, 0, 0);
-      this.rack.group.position.set(0, -0.45, 0);
+      this.rack.group.position.set(0, -0.52 * s, 0.05); // centrado sobre el marcador
     }
     anchor.group.add(this.rack.group);
-    anchor.onTargetFound = () => this.onStatus('Marcador detectado');
-    anchor.onTargetLost = () => this.onStatus('Apunta la cámara al marcador');
+
+    // Indicador sobre la cámara (también sirve como señal fiable para las pruebas automatizadas).
+    const hint = document.createElement('div');
+    hint.className = 'ar-hint';
+    const setHint = (found: boolean) => {
+      hint.dataset.state = found ? 'found' : 'searching';
+      hint.textContent = found ? 'Marcador detectado ✓' : 'Muestra el marcador completo en la cámara';
+      this.onStatus(found ? 'Marcador detectado' : 'Buscando el marcador…');
+    };
+    this.container.appendChild(hint);
+    setHint(false);
+    anchor.onTargetFound = () => setHint(true);
+    anchor.onTargetLost = () => setHint(false);
 
     await this.mindar.start();
     renderer.domElement.addEventListener('pointerup', this.onTap);
@@ -71,7 +84,6 @@ export class ARView {
       this.rack.update(this.clock.getElapsedTime());
       renderer.render(this.mindar.scene, this.mindar.camera);
     });
-    this.onStatus('Apunta la cámara al marcador');
   }
 
   stop() {

@@ -205,7 +205,8 @@ async function pollTelemetry() {
     renderTelemetry(t);
     if (state.mode === '3d') $('#sim-status').textContent = 'Gemelo digital en línea';
   } catch {
-    $('#sim-status').textContent = 'Sin conexión con el gemelo digital';
+    // En modo AR la barra muestra el estado del marcador; no se sobrescribe.
+    if (state.mode === '3d') $('#sim-status').textContent = 'Sin conexión con el gemelo digital';
   }
   state.pollTimer = window.setTimeout(pollTelemetry, 2000);
 }
