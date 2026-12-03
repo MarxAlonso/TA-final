@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e13" />
+    <meta name="description" content="Simulador de capacitación en mantenimiento de redes con realidad aumentada e IA" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <title>NetTwin AR</title>
+  </head>
+  <body>
+    <!-- Pantalla de inicio -->
+    <section id="start-screen" class="screen">
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="56" height="56" />
+        <div>
+          <h1>NetTwin <span>AR</span></h1>
+          <p>Capacitación en mantenimiento de redes con realidad aumentada, gemelo digital e IA</p>
+        </div>
+      </div>
+      <label class="field">
+        <span>Tu nombre</span>
+        <input id="trainee-name" type="text" autocomplete="name" placeholder="Ej. Ana Torres" maxlength="60" />
+      </label>
+      <h2 class="section-title">Elige un escenario</h2>
+      <div id="scenario-list" class="scenario-list" role="list">
+        <p class="muted">Cargando escenarios…</p>
+      </div>
+    </section>
+
+    <!-- Simulador -->
+    <section id="sim-screen" class="screen hidden">
+      <header class="topbar">
+        <button id="btn-exit" class="icon-btn" aria-label="Salir del escenario">←</button>
+        <div class="topbar-title">
+          <strong id="sim-title"></strong>
+          <small id="sim-status">Conectando…</small>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="Modo de visualización">
+          <button id="btn-mode-3d" class="active">3D</button>
+          <button id="btn-mode-ar">AR</button>
+        </div>
+      </header>
+
+      <div id="stage" class="stage"></div>
+      <div id="pick-info" class="pick-info hidden" role="status"></div>
+
+      <div class="sheet">
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="steps" class="active">Pasos</button>
+          <button role="tab" data-tab="telemetry">Telemetría <span id="alarm-badge" class="badge hidden">0</span></button>
+          <button role="tab" data-tab="assistant">Asistente IA</button>
+        </nav>
+
+        <div class="tab-panel" data-panel="steps">
+          <div class="progress"><div id="progress-bar"></div></div>
+          <p class="step-count" id="step-count"></p>
+          <h3 id="step-title"></h3>
+          <p id="step-instruction"></p>
+          <p id="step-feedback" class="feedback"></p>
+          <div class="actions">
+            <button id="btn-next" class="primary">Paso completado</button>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" data-panel="telemetry">
+          <ul id="alarm-list" class="alarm-list"></ul>
+          <div id="device-list" class="device-list"></div>
+        </div>
+
+        <div class="tab-panel hidden" data-panel="assistant">
+          <div id="chat-log" class="chat-log" aria-live="polite">
+            <p class="chat-msg assistant">Hola, soy el Ing. NetTwin. Pregúntame lo que necesites sobre el paso actual.</p>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="¿Qué reviso primero?" autocomplete="off" />
+            <button class="primary" type="submit">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Evaluación final -->
+    <section id="eval-screen" class="screen hidden">
+      <h2>Evaluación final</h2>
+      <p class="muted">Explica con tus palabras qué falla encontraste, cómo la resolviste, qué precauciones tomaste y cómo verificaste la solución.</p>
+      <textarea id="eval-input" rows="7" placeholder="Encontré que…"></textarea>
+      <button id="btn-evaluate" class="primary">Enviar a evaluación</button>
+      <div id="eval-result" class="eval-result hidden"></div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# Entorno local: gemelo digital del rack (telemetría simulada + inyección de fallas).
+# Uso: docker compose up --build
+services:
+  telemetry-sim:
+    build: ./services/telemetry-sim
+    image: nettwin/telemetry-sim:local
+    ports:
+      - "8080:8080"
+    environment:
+      TICK_MS: "1000"
+    restart: unless-stopped

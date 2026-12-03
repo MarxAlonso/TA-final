@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+*.log
+.DS_Store
+# Blender: copias de respaldo automáticas
+*.blend1
+# Material del curso (UTP): no se publica en el repositorio
+PPT_*.pdf
+PROY_*.pdf

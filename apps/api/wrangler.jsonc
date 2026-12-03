@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nettwin-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nettwin-db",
+      // Reemplazar con el id real tras: npx wrangler d1 create nettwin-db
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Verificar el modelo vigente en el catálogo de Workers AI.
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // En local apunta al contenedor de docker compose; en producción, al contenedor desplegado.
+    "TELEMETRY_URL": "http://localhost:8080"
+  }
+}

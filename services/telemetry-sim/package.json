@@ -1,0 +1,11 @@
+{
+  "name": "@nettwin/telemetry-sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gemelo digital del rack: telemetría simulada e inyección de fallas",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}
