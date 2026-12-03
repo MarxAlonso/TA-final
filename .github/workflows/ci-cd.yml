@@ -120,10 +120,11 @@ jobs:
           npm ci
           npx wrangler d1 migrations apply nettwin-db --remote
           npx wrangler deploy
-      - name: PWA → Pages
+      # La PWA se despliega como Worker con archivos estáticos (Pages ahora es parte de Workers)
+      # y reenvía /api/* al Worker del API mediante service binding; por eso va después del API.
+      - name: PWA → Workers (static assets)
         if: steps.creds.outputs.ok == 'true'
         working-directory: apps/pwa
         run: |
           npm ci
-          npm run build
-          npx wrangler pages deploy dist --project-name nettwin-ar --branch main
+          npm run deploy

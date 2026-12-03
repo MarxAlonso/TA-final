@@ -84,7 +84,9 @@ El workflow [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) ejecuta e
 - typecheck y tests del API;
 - build de la PWA.
 
-En `main` además publica la imagen en GHCR y despliega el API (Workers + migraciones D1) y la PWA (Pages). Para el despliegue hay que configurar los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` y crear la base con `npx wrangler d1 create nettwin-db` (copiar el `database_id` en `apps/api/wrangler.jsonc`).
+En `main` además publica la imagen en GHCR y despliega el API (Workers + migraciones D1) y la PWA (Worker con archivos estáticos, antes Pages). Para el despliegue hay que configurar los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. La base D1 `nettwin-db` ya está creada.
+
+En producción: <https://nettwin-ar.marxchip99.workers.dev>
 
 ## Modelos 3D (Blender)
 

@@ -9,8 +9,7 @@
     {
       "binding": "DB",
       "database_name": "nettwin-db",
-      // Reemplazar con el id real tras: npx wrangler d1 create nettwin-db
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "835f0db1-3100-43ea-9669-ad72cbd7c5e4",
       "migrations_dir": "migrations"
     }
   ],

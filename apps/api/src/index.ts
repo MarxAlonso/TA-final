@@ -34,8 +34,12 @@ app.get('/api/scenarios', (c) =>
 
 // ---------- Telemetría (proxy al gemelo digital en contenedor) ----------
 async function telemetry(env: Env, path: string, init?: RequestInit) {
-  const res = await fetch(`${env.TELEMETRY_URL}${path}`, init);
-  return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json' } });
+  try {
+    const res = await fetch(`${env.TELEMETRY_URL}${path}`, init);
+    return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json' } });
+  } catch {
+    return Response.json({ error: 'Gemelo digital no disponible' }, { status: 503 });
+  }
 }
 
 app.get('/api/telemetry', (c) => telemetry(c.env, '/telemetry'));
