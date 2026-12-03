@@ -42,7 +42,7 @@ export class ARView {
     this.mindar = new MindARThree({
       container: this.container,
       imageTargetSrc: MARKER_URL,
-      uiScanning: 'yes',
+      uiScanning: 'no', // el recuadro de MindAR se sale del área de la cámara; usamos nuestro indicador
       uiLoading: 'yes',
     });
     const { renderer, scene } = this.mindar;
@@ -70,7 +70,7 @@ export class ARView {
     hint.className = 'ar-hint';
     const setHint = (found: boolean) => {
       hint.dataset.state = found ? 'found' : 'searching';
-      hint.textContent = found ? 'Marcador detectado ✓' : 'Muestra el marcador completo en la cámara';
+      hint.textContent = found ? 'Marcador detectado ✓' : 'Apunta a la imagen del marcador (no a la pared)';
       this.onStatus(found ? 'Marcador detectado' : 'Buscando el marcador…');
     };
     this.container.appendChild(hint);

@@ -105,7 +105,7 @@
     <!-- Preparación del modo AR: el marcador debe estar fuera del celular (impreso o en otra pantalla) -->
     <dialog id="ar-setup" class="ios-install ar-setup">
       <h3>Antes de abrir la cámara</h3>
-      <p class="muted">El rack aparece sobre esta imagen. Ábrela en <strong>tu PC</strong> o <strong>imprímela</strong>, y apunta la cámara del celular hacia ella.</p>
+      <p><strong>1.</strong> Abre <strong>esta imagen</strong> en la pantalla de tu PC (o imprímela). La cámara necesita verla: el rack aparecerá encima de ella.</p>
       <a href="/marcador" target="_blank" rel="noopener" class="marker-preview">
         <img src="/targets/rack-marker-thumb.jpg" alt="Marcador AR de NetTwin" width="480" height="330" />
       </a>
@@ -115,10 +115,11 @@
         <a class="secondary" href="/targets/rack-marker.png" download="NetTwin-AR-marcador.png">Descargar imagen</a>
       </div>
       <fieldset class="placement">
-        <legend>¿Dónde está el marcador?</legend>
-        <label><input type="radio" name="placement" value="screen" /> En una pantalla o pared</label>
-        <label><input type="radio" name="placement" value="table" /> Impreso sobre la mesa</label>
+        <legend><strong>2.</strong> ¿Dónde está la imagen del marcador?</legend>
+        <label><input type="radio" name="placement" value="screen" /> Abierta en la pantalla de la PC (o pegada en la pared)</label>
+        <label><input type="radio" name="placement" value="table" /> Impresa y colocada sobre la mesa</label>
       </fieldset>
+      <p class="muted"><strong>3.</strong> Inicia la cámara y apunta a la imagen, a 40–60 cm, hasta verla completa.</p>
       <div class="marker-actions">
         <button id="ar-cancel" class="secondary">Cancelar</button>
         <button id="ar-start" class="primary">Iniciar cámara</button>
