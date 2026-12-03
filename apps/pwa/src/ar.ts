@@ -68,7 +68,13 @@ export class ARView {
     // Indicador sobre la cámara (también sirve como señal fiable para las pruebas automatizadas).
     const hint = document.createElement('div');
     hint.className = 'ar-hint';
+    // Recuadro de escaneo propio (el de MindAR se salía del área de la cámara).
+    const frame = document.createElement('div');
+    frame.className = 'scan-frame';
+    frame.innerHTML = '<i></i><i></i><i></i><i></i><span class="scan-line"></span>';
+    this.container.appendChild(frame);
     const setHint = (found: boolean) => {
+      frame.classList.toggle('hidden', found);
       hint.dataset.state = found ? 'found' : 'searching';
       hint.textContent = found ? 'Marcador detectado ✓' : 'Apunta a la imagen del marcador (no a la pared)';
       this.onStatus(found ? 'Marcador detectado' : 'Buscando el marcador…');

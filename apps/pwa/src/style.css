@@ -179,3 +179,33 @@ input.invalid { border-color: var(--crit); }
 .placement legend { color: var(--muted); font-size: 0.85rem; padding: 0 4px; }
 .placement label { display: flex; gap: 8px; align-items: center; }
 .ar-setup .primary { width: auto; }
+
+/* ---------- Recuadro de escaneo (modo marcador) ---------- */
+.scan-frame { position: absolute; inset: 14% 12% 22%; z-index: 4; pointer-events: none; }
+.scan-frame i { position: absolute; width: 34px; height: 34px; border: 5px solid rgba(255, 255, 255, 0.92); }
+.scan-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.scan-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+.scan-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+.scan-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.scan-line {
+  position: absolute; left: 6%; right: 6%; height: 2px; top: 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 12px var(--accent); animation: scan 2.2s ease-in-out infinite;
+}
+@keyframes scan { 0%, 100% { top: 4%; opacity: 0.4; } 50% { top: 94%; opacity: 1; } }
+
+/* ---------- AR libre ---------- */
+.free-ar-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.free-ar-canvas { position: absolute; inset: 0; z-index: 1; }
+.recenter-btn { position: absolute; top: 12px; right: 12px; z-index: 5; padding: 8px 12px; background: rgba(19, 24, 33, 0.85); }
+
+/* ---------- Selector de tipo de AR ---------- */
+.ar-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.ar-choice label {
+  display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+.ar-choice label:has(input:checked) { border-color: var(--accent); background: #10314a; }
+.ar-choice span { display: grid; gap: 2px; }
+.ar-choice small { color: var(--muted); font-size: 0.75rem; line-height: 1.3; }
+.ar-hint { white-space: normal; text-align: center; max-width: 92%; }

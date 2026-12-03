@@ -4,6 +4,7 @@ import { api, type ChatMessage, type Scenario, type Telemetry } from './api';
 import { Rack } from './rack';
 import { Viewer3D } from './viewer3d';
 import { ARView, type MarkerPlacement } from './ar';
+import { FreeARView, requestMotionPermission } from './ar-free';
 import { setupInstall } from './install';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -16,7 +17,7 @@ const state = {
   targetTouched: false,
   telemetry: undefined as Telemetry | undefined,
   history: [] as ChatMessage[],
-  mode: '3d' as '3d' | 'ar',
+  mode: '3d' as ViewMode,
   pollTimer: 0,
 };
 
@@ -24,6 +25,8 @@ const rack = new Rack();
 const stage = $('#stage');
 const viewer = new Viewer3D(stage, rack, onPick);
 const arView = new ARView(stage, rack, onPick, (msg) => ($('#sim-status').textContent = msg));
+const freeAR = new FreeARView(stage, rack, onPick, (msg) => ($('#sim-status').textContent = msg));
+type ViewMode = '3d' | 'ar' | 'free';
 
 // ---------------- Pantallas ----------------
 function show(screen: 'start' | 'sim' | 'eval') {
@@ -84,25 +87,36 @@ async function startScenario(scenario: Scenario) {
 
 function exitScenario() {
   clearTimeout(state.pollTimer);
-  viewer.stop();
-  arView.stop();
+  stopViews();
   show('start');
 }
 
 // ---------------- Modos 3D / AR ----------------
-async function setMode(mode: '3d' | 'ar', placement: MarkerPlacement = 'table') {
+function stopViews() {
+  viewer.stop();
+  arView.stop();
+  freeAR.stop();
+}
+
+async function setMode(mode: ViewMode, placement: MarkerPlacement = 'table') {
   if (mode === 'ar' && !(await ARView.markerAvailable())) {
     alert('No se pudo cargar el marcador AR. Revisa tu conexión e inténtalo de nuevo. Mientras tanto usa el modo 3D.');
     return;
   }
   state.mode = mode;
   $('#btn-mode-3d').classList.toggle('active', mode === '3d');
-  $('#btn-mode-ar').classList.toggle('active', mode === 'ar');
-  viewer.stop();
-  arView.stop();
+  $('#btn-mode-ar').classList.toggle('active', mode !== '3d');
+  stopViews();
   if (mode === '3d') {
     viewer.start();
     $('#sim-status').textContent = 'Modo 3D: arrastra para rotar, toca un puerto';
+  } else if (mode === 'free') {
+    try {
+      await freeAR.start();
+    } catch (err) {
+      alert(`No se pudo iniciar la cámara: ${(err as Error).message}`);
+      setMode('3d');
+    }
   } else {
     try {
       await arView.start(placement);
@@ -148,8 +162,7 @@ async function nextStep() {
   } else {
     $('#progress-bar').style.width = '100%';
     clearTimeout(state.pollTimer);
-    viewer.stop();
-    arView.stop();
+    stopViews();
     show('eval');
   }
 }
@@ -324,14 +337,32 @@ $('#btn-exit').addEventListener('click', exitScenario);
 $('#btn-mode-3d').addEventListener('click', () => setMode('3d'));
 // Antes de abrir la cámara: ventana para ver/descargar el marcador y elegir dónde está.
 const arSetup = $<HTMLDialogElement>('#ar-setup');
+const arChoice = () =>
+  arSetup.querySelector<HTMLInputElement>('input[name="armode"]:checked')!.value as 'marker' | 'free';
+const syncArChoice = () => {
+  $('#marker-steps').classList.toggle('hidden', arChoice() !== 'marker');
+  $('#free-steps').classList.toggle('hidden', arChoice() !== 'free');
+};
+arSetup.querySelectorAll('input[name="armode"]').forEach((r) => r.addEventListener('change', syncArChoice));
 $('#btn-mode-ar').addEventListener('click', () => {
-  if (state.mode === 'ar') return;
+  if (state.mode !== '3d') return;
   const saved = (localStorage.getItem('nettwin:placement') as MarkerPlacement) ?? 'screen';
-  arSetup.querySelector<HTMLInputElement>(`input[value="${saved}"]`)!.checked = true;
+  arSetup.querySelector<HTMLInputElement>(`input[name="placement"][value="${saved}"]`)!.checked = true;
+  const savedMode = localStorage.getItem('nettwin:armode') ?? 'marker';
+  arSetup.querySelector<HTMLInputElement>(`input[name="armode"][value="${savedMode}"]`)!.checked = true;
+  syncArChoice();
   arSetup.showModal();
 });
 $('#ar-cancel').addEventListener('click', () => arSetup.close());
-$('#ar-start').addEventListener('click', () => {
+$('#ar-start').addEventListener('click', async () => {
+  const choice = arChoice();
+  localStorage.setItem('nettwin:armode', choice);
+  if (choice === 'free') {
+    await requestMotionPermission(); // iOS: debe pedirse dentro del clic
+    arSetup.close();
+    setMode('free');
+    return;
+  }
   const placement = arSetup.querySelector<HTMLInputElement>('input[name="placement"]:checked')!.value as MarkerPlacement;
   localStorage.setItem('nettwin:placement', placement);
   arSetup.close();

@@ -104,7 +104,14 @@
 
     <!-- Preparación del modo AR: el marcador debe estar fuera del celular (impreso o en otra pantalla) -->
     <dialog id="ar-setup" class="ios-install ar-setup">
-      <h3>Antes de abrir la cámara</h3>
+      <h3>Modo realidad aumentada</h3>
+      <div class="ar-choice" role="radiogroup" aria-label="Tipo de AR">
+        <label><input type="radio" name="armode" value="marker" checked />
+          <span><strong>Con marcador</strong><small>El rack queda anclado sobre una imagen</small></span></label>
+        <label><input type="radio" name="armode" value="free" />
+          <span><strong>AR libre</strong><small>Sin imagen: el rack flota frente a la cámara</small></span></label>
+      </div>
+      <div id="marker-steps">
       <p><strong>1.</strong> Abre <strong>esta imagen</strong> en la pantalla de tu PC (o imprímela). La cámara necesita verla: el rack aparecerá encima de ella.</p>
       <a href="/marcador" target="_blank" rel="noopener" class="marker-preview">
         <img src="/targets/rack-marker-thumb.jpg" alt="Marcador AR de NetTwin" width="480" height="330" />
@@ -120,6 +127,8 @@
         <label><input type="radio" name="placement" value="table" /> Impresa y colocada sobre la mesa</label>
       </fieldset>
       <p class="muted"><strong>3.</strong> Inicia la cámara y apunta a la imagen, a 40–60 cm, hasta verla completa.</p>
+      </div>
+      <p id="free-steps" class="muted hidden">Mueve el celular para mirar alrededor del rack. Arrastra con un dedo para girarlo y pellizca para acercarlo. Si se pierde de vista, pulsa <strong>Recentrar</strong>.</p>
       <div class="marker-actions">
         <button id="ar-cancel" class="secondary">Cancelar</button>
         <button id="ar-start" class="primary">Iniciar cámara</button>
