@@ -157,3 +157,18 @@ input.invalid { border-color: var(--crit); }
 .ios-install h3 { margin: 0 0 10px; }
 .ios-install ol { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.4; }
 .ios-install .primary { width: 100%; }
+
+/* ---------- Preparación AR ---------- */
+.ar-setup p { margin: 0 0 12px; line-height: 1.4; }
+.marker-preview img { width: 100%; height: auto; border-radius: 10px; display: block; background: #fff; }
+.marker-link { font-size: 0.85rem; margin-top: 8px !important; }
+.marker-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+.marker-actions > * { flex: 1; text-align: center; }
+.secondary {
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px;
+  padding: 10px 12px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem;
+}
+.placement { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; display: grid; gap: 8px; }
+.placement legend { color: var(--muted); font-size: 0.85rem; padding: 0 4px; }
+.placement label { display: flex; gap: 8px; align-items: center; }
+.ar-setup .primary { width: auto; }

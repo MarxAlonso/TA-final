@@ -1,22 +1,31 @@
 # Marcador AR (MindAR)
 
-El modo AR ancla el rack 3D sobre una **imagen impresa**. No requiere ARCore: funciona en cualquier celular con cámara.
+El modo AR ancla el rack 3D sobre una **imagen marcador**. No requiere ARCore: funciona en cualquier celular con cámara.
 
-## 1. Diseñar la imagen marcador
-Una buena imagen para seguimiento tiene **muchos detalles y alto contraste**, sin zonas lisas ni patrones repetitivos.
+## Uso
+1. En la PC, abrir **https://nettwin-ar.marxchip99.workers.dev/marcador** en pantalla completa, o imprimirlo (A4 horizontal, papel mate).
+2. En el celular: escenario → botón **AR** → elegir dónde está el marcador (pantalla o mesa) → **Iniciar cámara**.
+3. Apuntar la cámara al marcador. El rack aparece sobre él.
 
-- Formato horizontal, por ejemplo 1600 × 1000 px.
-- Incluir el logo de NetTwin AR, texto y formas irregulares (líneas de red, nodos, un diagrama de rack).
-- Evitar fondos de un solo color, degradados suaves y simetrías.
-- Guardar como `docs/assets/rack-marker.png` (fuente) e imprimir en tamaño A5 o A4, en papel mate.
+Consejos: buena iluminación, pantalla con brillo alto, sin reflejos y a unos 30–60 cm de distancia.
 
-## 2. Compilar el marcador
-1. Abrir el compilador oficial de MindAR: <https://hiukim.github.io/mind-ar-js-doc/tools/compile>
-2. Subir la imagen y pulsar **Start**. Revisar los puntos de seguimiento: deben estar distribuidos por toda la imagen.
-3. Descargar el archivo `targets.mind`.
-4. Guardarlo como `apps/pwa/public/targets/rack-marker.mind`.
+## Archivos
+| Archivo | Uso |
+|---|---|
+| `apps/pwa/public/targets/rack-marker.png` | Imagen para mostrar o imprimir |
+| `apps/pwa/public/targets/rack-marker.mind` | Datos de seguimiento compilados por MindAR |
+| `tools/marker/generate-marker.cjs` | Genera la imagen (requiere `sharp`) |
+| `tools/marker/compile.mjs` | Compila la imagen a `.mind` |
 
-## 3. Probar
-- La cámara del navegador **requiere HTTPS**. En local, exponer el servidor de Vite con un túnel (`npx cloudflared tunnel --url http://localhost:5173`) y abrir la URL `https://…trycloudflare.com` en el celular.
-- Colocar el marcador sobre la mesa. El rack aparece "de pie" sobre la imagen.
-- Si el marcador estará pegado en una pared o pantalla, cambiar `MARKER_PLACEMENT` a `'wall'` en `apps/pwa/src/ar.ts`.
+## Regenerar el marcador
+El compilador de MindAR usa `canvas`, que solo tiene binarios para Node 18–21. Se ejecuta en Docker con Node 20 para no depender de la versión local de Node:
+
+```bash
+# Desde la raíz del repositorio (Git Bash)
+cp apps/pwa/public/targets/rack-marker.png tools/marker/
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/tools/marker:/work" -w /work node:20-bookworm \
+  sh -c "npm init -y >/dev/null && npm pkg set type=module && npm i mind-ar@1.2.5 canvas@2.11.2 && node compile.mjs"
+cp tools/marker/rack-marker.mind apps/pwa/public/targets/
+```
+
+Alternativa sin Docker: compilador web oficial de MindAR (<https://hiukim.github.io/mind-ar-js-doc/tools/compile>).

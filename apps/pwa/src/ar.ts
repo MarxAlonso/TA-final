@@ -7,10 +7,10 @@ export const MARKER_URL = '/targets/rack-marker.mind';
 
 /**
  * Orientación del rack respecto al marcador.
- * - 'table': marcador sobre la mesa → el rack se levanta "de pie" sobre él.
- * - 'wall' : marcador en una pared/pantalla → el rack se ve de frente.
+ * - 'table' : marcador impreso sobre la mesa → el rack se levanta "de pie" sobre él.
+ * - 'screen': marcador en una pantalla o pared (vertical) → el rack se ve de frente.
  */
-const MARKER_PLACEMENT: 'table' | 'wall' = 'table';
+export type MarkerPlacement = 'table' | 'screen';
 
 export class ARView {
   private mindar: any;
@@ -36,7 +36,7 @@ export class ARView {
     }
   }
 
-  async start() {
+  async start(placement: MarkerPlacement = 'table') {
     this.onStatus('Cargando motor AR…');
     const { MindARThree } = await import('mind-ar/dist/mindar-image-three.prod.js');
     this.mindar = new MindARThree({
@@ -54,7 +54,7 @@ export class ARView {
     const anchor = this.mindar.addAnchor(0);
     // El ancho del marcador equivale a 1 unidad; el rack mide ~1 de ancho.
     this.rack.group.scale.setScalar(0.9);
-    if (MARKER_PLACEMENT === 'table') {
+    if (placement === 'table') {
       this.rack.group.rotation.set(Math.PI / 2, 0, 0);
       this.rack.group.position.set(0, 0, 0);
     } else {

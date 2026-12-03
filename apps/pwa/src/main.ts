@@ -3,7 +3,7 @@ import type * as THREE from 'three';
 import { api, type ChatMessage, type Scenario, type Telemetry } from './api';
 import { Rack } from './rack';
 import { Viewer3D } from './viewer3d';
-import { ARView } from './ar';
+import { ARView, type MarkerPlacement } from './ar';
 import { setupInstall } from './install';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -90,9 +90,9 @@ function exitScenario() {
 }
 
 // ---------------- Modos 3D / AR ----------------
-async function setMode(mode: '3d' | 'ar') {
+async function setMode(mode: '3d' | 'ar', placement: MarkerPlacement = 'table') {
   if (mode === 'ar' && !(await ARView.markerAvailable())) {
-    alert('Falta el marcador AR (public/targets/rack-marker.mind). Revisa docs/marcador-ar.md. Mientras tanto usa el modo 3D.');
+    alert('No se pudo cargar el marcador AR. Revisa tu conexión e inténtalo de nuevo. Mientras tanto usa el modo 3D.');
     return;
   }
   state.mode = mode;
@@ -105,7 +105,7 @@ async function setMode(mode: '3d' | 'ar') {
     $('#sim-status').textContent = 'Modo 3D: arrastra para rotar, toca un puerto';
   } else {
     try {
-      await arView.start();
+      await arView.start(placement);
     } catch (err) {
       alert(`No se pudo iniciar la cámara: ${(err as Error).message}`);
       setMode('3d');
@@ -321,7 +321,22 @@ document.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((tab) =>
 $('#btn-next').addEventListener('click', nextStep);
 $('#btn-exit').addEventListener('click', exitScenario);
 $('#btn-mode-3d').addEventListener('click', () => setMode('3d'));
-$('#btn-mode-ar').addEventListener('click', () => setMode('ar'));
+// Antes de abrir la cámara: ventana para ver/descargar el marcador y elegir dónde está.
+const arSetup = $<HTMLDialogElement>('#ar-setup');
+$('#btn-mode-ar').addEventListener('click', () => {
+  if (state.mode === 'ar') return;
+  const saved = (localStorage.getItem('nettwin:placement') as MarkerPlacement) ?? 'screen';
+  arSetup.querySelector<HTMLInputElement>(`input[value="${saved}"]`)!.checked = true;
+  arSetup.showModal();
+});
+$('#ar-cancel').addEventListener('click', () => arSetup.close());
+$('#ar-start').addEventListener('click', () => {
+  const placement = arSetup.querySelector<HTMLInputElement>('input[name="placement"]:checked')!.value as MarkerPlacement;
+  localStorage.setItem('nettwin:placement', placement);
+  arSetup.close();
+  setMode('ar', placement);
+});
+$('#marker-url').textContent = `${location.host}/marcador`;
 
 $<HTMLInputElement>('#trainee-name').value = localStorage.getItem('nettwin:name') ?? '';
 loadScenarios();

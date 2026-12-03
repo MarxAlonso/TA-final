@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marcador AR · NetTwin AR</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #fff; font-family: system-ui, sans-serif; }
+      main { min-height: 100%; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+      img { width: min(96vw, calc(96vh * 1600 / 1100)); height: auto; display: block; }
+      .bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; }
+      .bar button, .bar a { background: #0b0e13; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; cursor: pointer; text-decoration: none; }
+      @media print { .bar { display: none; } main { padding: 0; } img { width: 100%; } @page { size: landscape; margin: 10mm; } }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <button onclick="document.documentElement.requestFullscreen?.()">Pantalla completa</button>
+      <button onclick="print()">Imprimir</button>
+      <a href="/targets/rack-marker.png" download="NetTwin-AR-marcador.png">Descargar</a>
+    </div>
+    <main><img src="/targets/rack-marker.png" alt="Marcador AR de NetTwin" /></main>
+  </body>
+</html>

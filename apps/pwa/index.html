@@ -102,6 +102,29 @@
       <div id="eval-result" class="eval-result hidden"></div>
     </section>
 
+    <!-- Preparación del modo AR: el marcador debe estar fuera del celular (impreso o en otra pantalla) -->
+    <dialog id="ar-setup" class="ios-install ar-setup">
+      <h3>Antes de abrir la cámara</h3>
+      <p class="muted">El rack aparece sobre esta imagen. Ábrela en <strong>tu PC</strong> o <strong>imprímela</strong>, y apunta la cámara del celular hacia ella.</p>
+      <a href="/marcador" target="_blank" rel="noopener" class="marker-preview">
+        <img src="/targets/rack-marker-thumb.jpg" alt="Marcador AR de NetTwin" width="480" height="330" />
+      </a>
+      <p class="marker-link">En la PC abre: <code id="marker-url"></code></p>
+      <div class="marker-actions">
+        <a class="secondary" href="/marcador" target="_blank" rel="noopener">Ver en grande</a>
+        <a class="secondary" href="/targets/rack-marker.png" download="NetTwin-AR-marcador.png">Descargar imagen</a>
+      </div>
+      <fieldset class="placement">
+        <legend>¿Dónde está el marcador?</legend>
+        <label><input type="radio" name="placement" value="screen" /> En una pantalla o pared</label>
+        <label><input type="radio" name="placement" value="table" /> Impreso sobre la mesa</label>
+      </fieldset>
+      <div class="marker-actions">
+        <button id="ar-cancel" class="secondary">Cancelar</button>
+        <button id="ar-start" class="primary">Iniciar cámara</button>
+      </div>
+    </dialog>
+
     <!-- Instrucciones de instalación en iPhone/iPad (Safari no permite instalar con un botón) -->
     <dialog id="ios-install" class="ios-install">
       <h3>Instalar en iPhone / iPad</h3>
