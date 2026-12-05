@@ -1,4 +1,4 @@
-// Panel del instructor: KPIs, gráficos de barras, sesiones recientes y automatización (reportes + bot).
+// Panel del instructor: KPIs, gráficos de barras, sesiones recientes y reportes automáticos con IA.
 import { api, type Dashboard } from './api';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -157,11 +157,6 @@ function render(d: Dashboard) {
       : el('p', 'muted', 'Aún no hay sesiones.'),
   );
 
-  const bot = $('#dash-bot');
-  bot.className = `bot-status ${d.botConfigured ? 'on' : 'off'}`;
-  bot.textContent = d.botConfigured
-    ? '✅ Bot de Telegram activo: avisa cada evaluación y envía los reportes.'
-    : '⚪ Bot de Telegram sin configurar: los reportes se guardan aquí.';
 
   $('#dash-reports').replaceChildren(
     ...(d.reports.length
@@ -171,7 +166,6 @@ function render(d: Dashboard) {
           head.append(
             el('span', 'chip', r.trigger === 'cron' ? 'Automático' : 'Manual'),
             el('small', 'muted', dateFmt.format(new Date(r.createdAt))),
-            el('small', 'muted', r.delivered ? '· enviado por Telegram' : ''),
           );
           card.append(head, el('p', 'report-text', r.summary));
           return card;

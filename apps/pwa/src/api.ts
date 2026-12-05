@@ -69,7 +69,6 @@ export interface Report {
   trigger: 'cron' | 'manual' | string;
   periodDays: number;
   summary: string;
-  delivered: boolean;
 }
 
 export interface Dashboard {
@@ -93,7 +92,6 @@ export interface Dashboard {
   topMistakes: Array<{ scenarioId: string; scenarioTitle: string; stepId: string; stepTitle: string; count: number }>;
   recent: Array<{ trainee: string; scenarioTitle: string; status: string; score: number | null; startedAt: string }>;
   reports: Report[];
-  botConfigured: boolean;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {

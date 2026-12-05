@@ -26,9 +26,8 @@ docker-compose.yml     Entorno local del gemelo digital
 5. El **asistente IA** responde con el contexto del paso actual y la telemetría real.
 6. Al completar el paso de reparación, la falla se retira del gemelo digital y el aprendiz verifica el resultado.
 7. Al final, la IA **evalúa** la explicación del aprendiz con una rúbrica (0–20) y el resultado se guarda en D1.
-8. El **bot de Telegram** avisa al instructor la nota de cada evaluación.
-9. El **Panel del instructor** (en la misma PWA) muestra KPIs, nota por escenario, pasos con más errores y sesiones recientes.
-10. Cada día a las 08:00 (Lima), un **Cron Trigger** junta las métricas, la IA redacta un reporte y el bot lo envía. También se puede generar desde el panel.
+8. El **Panel del instructor** (en la misma PWA) muestra KPIs, nota por escenario, pasos con más errores y sesiones recientes.
+9. Cada día a las 08:00 (Lima), un **Cron Trigger** junta las métricas y la IA redacta un reporte que se muestra en el panel. También se puede generar desde el panel.
 
 ### Gemelo digital: un motor, dos formas de ejecutarlo
 
@@ -84,26 +83,13 @@ cd apps/pwa && npm run build
 | POST | `/api/sessions` | Inicia una sesión: crea su gemelo e inyecta la falla del escenario |
 | POST | `/api/sessions/:id/events` | Registra eventos (`step_completed`, `mistake`, `target_found`, `ai_question`) |
 | POST | `/api/ai/guide` | Tutor IA contextual por paso |
-| POST | `/api/sessions/:id/evaluate` | Evaluación final con IA (JSON con rúbrica) + alerta por Telegram |
+| POST | `/api/sessions/:id/evaluate` | Evaluación final con IA (JSON con rúbrica) |
 | GET | `/api/dashboard?days=7` | KPIs, resultados por escenario, pasos con más errores, sesiones y reportes |
 | GET | `/api/reports` | Últimos reportes generados |
-| POST | `/api/reports/run` | Genera un reporte ahora (IA + Telegram) |
+| POST | `/api/reports/run` | Genera un reporte ahora con IA |
 | GET | `/api/stats` | Métricas por escenario |
 | — | Cron `0 13 * * *` | Reporte diario automático (08:00 Lima) |
 
-## Bot de Telegram (opcional)
-
-1. En Telegram, habla con **@BotFather**, envía `/newbot` y copia el *token*.
-2. Escríbele cualquier mensaje a tu bot (o agrégalo a un grupo) y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver el `chat.id`.
-3. Guárdalos como secrets del Worker (nunca en el código):
-
-```bash
-cd apps/api
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-```
-
-Sin estos secrets todo funciona igual; los reportes solo se guardan en el panel.
 
 ## Despliegue (CI/CD)
 

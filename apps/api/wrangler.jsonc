@@ -24,6 +24,5 @@
     // Verificar el modelo vigente en el catálogo de Workers AI.
     "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
-  // Secrets opcionales (wrangler secret put): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
   // Local con el contenedor Docker: crear .dev.vars con TELEMETRY_URL=http://localhost:8080
 }

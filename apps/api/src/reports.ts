@@ -1,4 +1,4 @@
-// Automatización: métricas del dashboard, reporte periódico redactado por IA y bot de alertas (Telegram).
+// Automatización: métricas del panel del instructor y reporte periódico redactado por IA.
 import { SCENARIOS, getScenario } from './scenarios';
 
 export const PASSING_SCORE = 11; // escala vigesimal: aprobado desde 11
@@ -7,8 +7,6 @@ export interface ReportEnv {
   DB: D1Database;
   AI: Ai;
   AI_MODEL: string;
-  TELEGRAM_BOT_TOKEN?: string;
-  TELEGRAM_CHAT_ID?: string;
 }
 
 export interface Stats {
@@ -162,7 +160,6 @@ export interface Report {
   periodDays: number;
   summary: string;
   stats: Stats;
-  delivered: boolean;
 }
 
 export async function generateReport(env: ReportEnv, trigger: Report['trigger'], periodDays = 7): Promise<Report> {
@@ -191,67 +188,28 @@ export async function generateReport(env: ReportEnv, trigger: Report['trigger'],
     periodDays,
     summary,
     stats,
-    delivered: false,
   };
 
-  report.delivered = await sendTelegram(
-    env,
-    `<b>📊 Reporte NetTwin AR</b> (${trigger === 'cron' ? 'automático' : 'manual'})\n\n${escapeHtml(summary)}\n\n<i>${escapeHtml(
-      `Sesiones ${stats.kpis.sessions} · promedio ${stats.kpis.avgScore ?? '—'}/20 · aprobación ${stats.kpis.passRate ?? '—'}%`,
-    )}</i>`,
-  );
 
   await env.DB.prepare(
-    'INSERT INTO reports (id, created_at, source, period_days, summary, stats, delivered) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO reports (id, created_at, source, period_days, summary, stats) VALUES (?, ?, ?, ?, ?, ?)',
   )
-    .bind(report.id, report.createdAt, trigger, periodDays, summary, JSON.stringify(stats), report.delivered ? 1 : 0)
+    .bind(report.id, report.createdAt, trigger, periodDays, summary, JSON.stringify(stats))
     .run();
   return report;
 }
 
 export async function listReports(db: D1Database, limit = 5) {
   const { results } = await db
-    .prepare('SELECT id, created_at, source, period_days, summary, delivered FROM reports ORDER BY created_at DESC LIMIT ?')
+    .prepare('SELECT id, created_at, source, period_days, summary FROM reports ORDER BY created_at DESC LIMIT ?')
     .bind(limit)
-    .all<{ id: string; created_at: string; source: string; period_days: number; summary: string; delivered: number }>();
+    .all<{ id: string; created_at: string; source: string; period_days: number; summary: string }>();
   return (results ?? []).map((r) => ({
     id: r.id,
     createdAt: r.created_at,
     trigger: r.source,
     periodDays: r.period_days,
     summary: r.summary,
-    delivered: !!r.delivered,
   }));
 }
 
-// ---------- Bot de alertas ----------
-export function telegramConfigured(env: ReportEnv) {
-  return Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
-}
-
-export function escapeHtml(text: string) {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-export async function sendTelegram(env: ReportEnv, html: string): Promise<boolean> {
-  if (!telegramConfigured(env)) return false;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: html, parse_mode: 'HTML' }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-export function sessionAlertText(p: { trainee: string; scenarioTitle: string; total: number; mejoras: string[] }) {
-  const passed = p.total >= PASSING_SCORE;
-  const head = passed ? '✅ <b>Escenario aprobado</b>' : '⚠️ <b>Escenario desaprobado</b>';
-  const tips = p.mejoras.slice(0, 2).map((m) => `• ${escapeHtml(m)}`).join('\n');
-  return `${head}\n👤 ${escapeHtml(p.trainee)}\n🧩 ${escapeHtml(p.scenarioTitle)}\n🎯 Nota: <b>${p.total}/20</b>${
-    !passed && tips ? `\n\nA reforzar:\n${tips}` : ''
-  }`;
-}
