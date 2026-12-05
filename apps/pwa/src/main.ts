@@ -6,6 +6,8 @@ import { Viewer3D } from './viewer3d';
 import { ARView, type MarkerPlacement } from './ar';
 import { FreeARView, requestMotionPermission } from './ar-free';
 import { setupInstall } from './install';
+import { LiveLineChart, type LiveSeries } from './live-chart';
+import { loadDashboard, setupDashboard } from './dashboard';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -29,8 +31,8 @@ const freeAR = new FreeARView(stage, rack, onPick, (msg) => ($('#sim-status').te
 type ViewMode = '3d' | 'ar' | 'free';
 
 // ---------------- Pantallas ----------------
-function show(screen: 'start' | 'sim' | 'eval') {
-  for (const id of ['start', 'sim', 'eval']) {
+function show(screen: 'start' | 'sim' | 'eval' | 'dash') {
+  for (const id of ['start', 'sim', 'eval', 'dash']) {
     $(`#${id}-screen`).classList.toggle('hidden', id !== screen);
   }
 }
@@ -79,6 +81,8 @@ async function startScenario(scenario: Scenario) {
 
   $('#sim-title').textContent = scenario.title;
   $('#chat-log').replaceChildren($('#chat-log').firstElementChild!);
+  tempChart.clear();
+  trafficChart.clear();
   show('sim');
   setMode('3d');
   renderStep();
@@ -212,16 +216,44 @@ function describe(name: string): string {
 // ---------------- Telemetría (gemelo digital) ----------------
 async function pollTelemetry() {
   try {
-    const t = await api.telemetry();
+    const t = await api.telemetry(state.sessionId);
     state.telemetry = t;
     rack.applyTelemetry(t);
     renderTelemetry(t);
+    recordTelemetry(t);
     if (state.mode === '3d') $('#sim-status').textContent = 'Gemelo digital en línea';
   } catch {
     // En modo AR la barra muestra el estado del marcador; no se sobrescribe.
     if (state.mode === '3d') $('#sim-status').textContent = 'Sin conexión con el gemelo digital';
   }
   state.pollTimer = window.setTimeout(pollTelemetry, 2000);
+}
+
+// Series históricas (IoT): un color fijo por equipo, nunca por posición.
+const DEVICE_SERIES: LiveSeries[] = [
+  { id: 'sw-core-01', label: 'sw-core-01', color: '#338ced' },
+  { id: 'rt-edge-01', label: 'rt-edge-01', color: '#e76624' },
+];
+const chartsHost = $('#telemetry-charts');
+const tempChart = new LiveLineChart(chartsHost, { title: 'Temperatura', unit: '°C', series: DEVICE_SERIES, minSpan: 6 });
+const trafficChart = new LiveLineChart(chartsHost, {
+  title: 'Tráfico total',
+  unit: 'Gbps',
+  series: DEVICE_SERIES,
+  minSpan: 2,
+});
+
+function recordTelemetry(t: Telemetry) {
+  const byId = (id: string) => t.devices.find((d) => d.id === id);
+  const now = Date.parse(t.updatedAt) || Date.now();
+  tempChart.push(now, DEVICE_SERIES.map((s) => byId(s.id)?.tempC ?? NaN));
+  trafficChart.push(
+    now,
+    DEVICE_SERIES.map((s) => {
+      const d = byId(s.id);
+      return d ? d.ports.reduce((sum, p) => sum + p.rxMbps + p.txMbps, 0) / 1000 : NaN;
+    }),
+  );
 }
 
 function renderTelemetry(t: Telemetry) {
@@ -274,7 +306,7 @@ $('#chat-form').addEventListener('submit', async (e) => {
   addChat('user', question);
   const pending = addChat('assistant', 'Pensando…');
   try {
-    const { answer, latencyMs } = await api.ask(state.scenario.id, state.stepIndex, question, state.history);
+    const { answer, latencyMs } = await api.ask(state.sessionId, state.scenario.id, state.stepIndex, question, state.history);
     pending.textContent = answer;
     addChat('meta', `${(latencyMs / 1000).toFixed(1)} s`);
     state.history.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
@@ -333,6 +365,12 @@ document.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((tab) =>
   }),
 );
 $('#btn-next').addEventListener('click', nextStep);
+$('#btn-dashboard').addEventListener('click', () => {
+  show('dash');
+  loadDashboard();
+});
+$('#dash-back').addEventListener('click', () => show('start'));
+setupDashboard();
 $('#btn-exit').addEventListener('click', exitScenario);
 $('#btn-mode-3d').addEventListener('click', () => setMode('3d'));
 // Antes de abrir la cámara: ventana para ver/descargar el marcador y elegir dónde está.

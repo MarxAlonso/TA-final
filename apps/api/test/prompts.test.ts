@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildGuideMessages, buildEvaluationMessages, parseEvaluation } from '../src/prompts';
 import { SCENARIOS, getScenario } from '../src/scenarios';
-import app from '../src/index';
+import { app } from '../src/index';
 
 const scenario = getScenario('port-down')!;
 

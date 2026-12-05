@@ -63,6 +63,39 @@ export interface Evaluation {
   retroalimentacion: string;
 }
 
+export interface Report {
+  id: string;
+  createdAt: string;
+  trigger: 'cron' | 'manual' | string;
+  periodDays: number;
+  summary: string;
+  delivered: boolean;
+}
+
+export interface Dashboard {
+  periodDays: number;
+  kpis: {
+    sessions: number;
+    completed: number;
+    avgScore: number | null;
+    passRate: number | null;
+    aiQuestions: number;
+    mistakes: number;
+  };
+  byScenario: Array<{
+    scenarioId: string;
+    title: string;
+    sessions: number;
+    completed: number;
+    avgScore: number | null;
+    passRate: number | null;
+  }>;
+  topMistakes: Array<{ scenarioId: string; scenarioTitle: string; stepId: string; stepTitle: string; count: number }>;
+  recent: Array<{ trainee: string; scenarioTitle: string; status: string; score: number | null; startedAt: string }>;
+  reports: Report[];
+  botConfigured: boolean;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -77,7 +110,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   scenarios: () => request<Scenario[]>('/api/scenarios'),
-  telemetry: () => request<Telemetry>('/api/telemetry'),
+  telemetry: (sessionId: string) =>
+    request<Telemetry>(`/api/telemetry?session=${encodeURIComponent(sessionId || 'demo')}`),
   startSession: (traineeName: string, scenarioId: string) =>
     request<{ id: string }>('/api/sessions', {
       method: 'POST',
@@ -88,11 +122,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ type, stepId, detail }),
     }),
-  ask: (scenarioId: string, stepIndex: number, question: string, history: ChatMessage[]) =>
+  ask: (sessionId: string, scenarioId: string, stepIndex: number, question: string, history: ChatMessage[]) =>
     request<{ answer: string; latencyMs: number }>('/api/ai/guide', {
       method: 'POST',
-      body: JSON.stringify({ scenarioId, stepIndex, question, history }),
+      body: JSON.stringify({ sessionId, scenarioId, stepIndex, question, history }),
     }),
+  dashboard: (days: number) => request<Dashboard>(`/api/dashboard?days=${days}`),
+  runReport: () => request<Report>('/api/reports/run', { method: 'POST' }),
   evaluate: (sessionId: string, explanation: string) =>
     request<Evaluation>(`/api/sessions/${sessionId}/evaluate`, {
       method: 'POST',

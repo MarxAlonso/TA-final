@@ -13,10 +13,17 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Gemelo digital: un Durable Object (con SQLite, disponible en el plan gratuito) por sesión.
+  "durable_objects": {
+    "bindings": [{ "name": "TWIN", "class_name": "RackTwin" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RackTwin"] }],
+  // Reporte automático diario a las 08:00 de Lima (13:00 UTC).
+  "triggers": { "crons": ["0 13 * * *"] },
   "vars": {
     // Verificar el modelo vigente en el catálogo de Workers AI.
-    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    // En local apunta al contenedor de docker compose; en producción, al contenedor desplegado.
-    "TELEMETRY_URL": "http://localhost:8080"
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   }
+  // Secrets opcionales (wrangler secret put): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+  // Local con el contenedor Docker: crear .dev.vars con TELEMETRY_URL=http://localhost:8080
 }

@@ -20,12 +20,22 @@ docker-compose.yml     Entorno local del gemelo digital
 ## Cómo funciona
 
 1. El aprendiz elige un escenario (puerto caído, reemplazo de SFP, sobrecalentamiento).
-2. El API reinicia el gemelo digital e **inyecta la falla** del escenario en el contenedor.
-3. La PWA muestra el rack (en 3D o en AR) con los LED, ventiladores y alarmas según la telemetría en vivo.
+2. El API crea un **gemelo digital propio para la sesión** e **inyecta la falla** del escenario.
+3. La PWA muestra el rack (en 3D o en AR) con los LED, ventiladores y alarmas según la telemetría en vivo (cada 2 s), y grafica la temperatura y el tráfico de cada equipo de los últimos 2 minutos.
 4. En cada paso, el aprendiz debe **tocar el elemento correcto** del rack. Los aciertos y errores se registran.
 5. El **asistente IA** responde con el contexto del paso actual y la telemetría real.
 6. Al completar el paso de reparación, la falla se retira del gemelo digital y el aprendiz verifica el resultado.
 7. Al final, la IA **evalúa** la explicación del aprendiz con una rúbrica (0–20) y el resultado se guarda en D1.
+8. El **bot de Telegram** avisa al instructor la nota de cada evaluación.
+9. El **Panel del instructor** (en la misma PWA) muestra KPIs, nota por escenario, pasos con más errores y sesiones recientes.
+10. Cada día a las 08:00 (Lima), un **Cron Trigger** junta las métricas, la IA redacta un reporte y el bot lo envía. También se puede generar desde el panel.
+
+### Gemelo digital: un motor, dos formas de ejecutarlo
+
+El motor de simulación ([services/telemetry-sim/src/state.mjs](services/telemetry-sim/src/state.mjs)) es el mismo en los dos casos:
+
+- **Producción**: un *Durable Object* (`RackTwin`) por sesión, dentro de Cloudflare. Cada aprendiz tiene su propio rack.
+- **Contenedor Docker** (`services/telemetry-sim`): para desarrollo local, para la prueba de humo del CI y como imagen publicada en GHCR. El API lo usa si existe `TELEMETRY_URL`.
 
 ## Desarrollo local
 
@@ -38,6 +48,7 @@ docker compose up --build -d
 # 2. API (otra terminal)
 cd apps/api
 npm install
+echo TELEMETRY_URL=http://localhost:8080 > .dev.vars   # opcional: usar el contenedor en vez del Durable Object
 npx wrangler login                 # solo la primera vez
 npm run db:migrate:local
 npm run dev                        # http://localhost:8787
@@ -69,12 +80,30 @@ cd apps/pwa && npm run build
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/scenarios` | Escenarios (sin las notas del experto) |
-| GET | `/api/telemetry` | Telemetría y alarmas del gemelo digital |
-| POST | `/api/sessions` | Inicia una sesión e inyecta la falla del escenario |
+| GET | `/api/telemetry?session=ID` | Telemetría y alarmas del gemelo digital de la sesión |
+| POST | `/api/sessions` | Inicia una sesión: crea su gemelo e inyecta la falla del escenario |
 | POST | `/api/sessions/:id/events` | Registra eventos (`step_completed`, `mistake`, `target_found`, `ai_question`) |
 | POST | `/api/ai/guide` | Tutor IA contextual por paso |
-| POST | `/api/sessions/:id/evaluate` | Evaluación final con IA (JSON con rúbrica) |
-| GET | `/api/stats` | Métricas por escenario (para el dashboard) |
+| POST | `/api/sessions/:id/evaluate` | Evaluación final con IA (JSON con rúbrica) + alerta por Telegram |
+| GET | `/api/dashboard?days=7` | KPIs, resultados por escenario, pasos con más errores, sesiones y reportes |
+| GET | `/api/reports` | Últimos reportes generados |
+| POST | `/api/reports/run` | Genera un reporte ahora (IA + Telegram) |
+| GET | `/api/stats` | Métricas por escenario |
+| — | Cron `0 13 * * *` | Reporte diario automático (08:00 Lima) |
+
+## Bot de Telegram (opcional)
+
+1. En Telegram, habla con **@BotFather**, envía `/newbot` y copia el *token*.
+2. Escríbele cualquier mensaje a tu bot (o agrégalo a un grupo) y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver el `chat.id`.
+3. Guárdalos como secrets del Worker (nunca en el código):
+
+```bash
+cd apps/api
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+npx wrangler secret put TELEGRAM_CHAT_ID
+```
+
+Sin estos secrets todo funciona igual; los reportes solo se guardan en el panel.
 
 ## Despliegue (CI/CD)
 

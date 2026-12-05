@@ -1,5 +1,5 @@
 // Service worker mínimo: guarda en caché la app (no el API) para que cargue rápido e instale como PWA.
-const CACHE = 'nettwin-v2';
+const CACHE = 'nettwin-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'])));
